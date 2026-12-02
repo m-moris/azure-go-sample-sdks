@@ -12,6 +12,7 @@
 | [Cosmos DB](test/cosmos/cosmos_test.go) | Azure Cosmos DB エミュレーター |
 | [Service Bus](test/servicebus/servicebus_test.go) | Azure Service Bus エミュレーター |
 | [App Configuration: ラベルで環境別の設定を取得](test/appconfig/appconfig_test.go) | Azure App Configuration エミュレーター |
+| [Event Hubs: Blob に保存した位置から受信を再開](test/eventhubs/eventhubs_test.go) | Azure Event Hubs エミュレーターと Azurite |
 
 ## サンプルの実行
 
