@@ -17,26 +17,28 @@
 
 ## サンプルの実行
 
-Go 1.27.4 以降と Docker Compose が使える Docker 環境が必要です。リポジトリのルートでエミュレーターを起動し、Service Bus の起動ログを確認します。
+Go 1.27.4 以降と Docker Compose が使える Docker 環境が必要です。GNU Make がある場合は、リポジトリのルートで次のコマンドを実行します。
 
 ```bash
-docker compose up -d
+make up
 docker compose logs -f servicebus-emulator
 ```
 
-`Emulator Service is Successfully Up!` が表示されたら、Ctrl+C でログの表示を終了します。エミュレーターは起動したままです。次のように、すべてのテストを実行するか、パッケージを指定して実行します。
+`Emulator Service is Successfully Up!` が表示されたら、Ctrl+C でログの表示を終了します。エミュレーターは起動したままなので、次のコマンドでテストを実行したり、IDE からデバッグしたりできます。
 
 ```bash
-go test -v -count=1 ./...
-# Blob Storage のみ
-go test -v -count=1 ./test/blob
+make test            # Kusto 以外の全サンプル
+make test-eventhubs  # Event Hubs のみ
+make help            # ターゲットとサンプル名の一覧
 ```
 
-エミュレーターの起動中は、IDE から個別のテストをデバッグできます。終了時は `docker compose down` を実行してください。エミュレーターのデータを保存したボリュームも削除する場合は、代わりに `docker compose down -v` を使います。
+終了時は `make down` でエミュレーターを停止します。名前付きボリュームは残ります。ローカルのエミュレーターデータも削除したい場合だけ、`docker compose --profile kusto down -v` を使います。
+
+**Make を使わない場合：** `docker compose up -d` で起動し、同じログメッセージを確認してから `go test -v -count=1 ./...` を実行します。Event Hubs のみを試すには `./...` を `./test/eventhubs` に置き換えます。停止には `docker compose --profile kusto down` を使います。
 
 ### Kusto サンプルを試す場合
 
-[Kusto エミュレーター](https://learn.microsoft.com/azure/data-explorer/kusto-emulator-install) には SSE4.2・AVX2 対応の x86-64 CPU が必要です（ARM は非対応、メモリは 4 GB 推奨）。通常の Compose 起動とテストからは除外しています。次のコマンドで起動し、クエリに応答することを確認してからテストを実行します。
+[Kusto エミュレーター](https://learn.microsoft.com/azure/data-explorer/kusto-emulator-install) には SSE4.2・AVX2 対応の x86-64 CPU が必要です（ARM は非対応、メモリは 4 GB 推奨）。通常の Compose 起動とテストからは除外しています。`make test-kusto` で起動し、`curl` で応答を待ってからテストを実行できます。Make を使わない場合は次のとおりです。
 
 ```bash
 docker compose up -d kusto

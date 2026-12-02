@@ -17,26 +17,28 @@ These integration tests show how to use the [Azure SDK for Go](https://github.co
 
 ## Run the samples
 
-Use Go 1.27.4 or later and Docker with Docker Compose. From the repository root, start the emulators and follow the Service Bus startup log:
+You need Go 1.27.4 or later and Docker with Docker Compose. With GNU Make installed, start the default emulators from the repository root:
 
 ```bash
-docker compose up -d
+make up
 docker compose logs -f servicebus-emulator
 ```
 
-Once you see `Emulator Service is Successfully Up!`, press Ctrl+C to stop following the log. The emulators keep running. Run all tests, or select a single package:
+When `Emulator Service is Successfully Up!` appears, press Ctrl+C to leave the log. The emulators stay running, so you can run tests or debug them in your IDE:
 
 ```bash
-go test -v -count=1 ./...
-# Blob Storage only
-go test -v -count=1 ./test/blob
+make test            # All samples except Kusto
+make test-eventhubs  # Event Hubs only
+make help            # List all targets and sample names
 ```
 
-You can also debug individual tests in your IDE while the emulators are running. When finished, run `docker compose down`. To delete the local emulator data volumes as well, use `docker compose down -v` instead.
+When finished, run `make down` to stop the emulators and keep their named volumes. Use `docker compose --profile kusto down -v` only if you also want to delete the local emulator data.
+
+**Without Make:** Start with `docker compose up -d`, wait for the same log message, then run `go test -v -count=1 ./...` (or `./test/eventhubs` instead of `./...` for Event Hubs only). Stop with `docker compose --profile kusto down`.
 
 ### Optional Kusto sample
 
-The [Kusto emulator](https://learn.microsoft.com/azure/data-explorer/kusto-emulator-install) requires an x86-64 CPU with SSE4.2 and AVX2 (ARM is not supported); 4 GB RAM is recommended. It is excluded from the default Compose stack and test run. Start it, wait for the query endpoint to respond, and run the tagged test:
+The [Kusto emulator](https://learn.microsoft.com/azure/data-explorer/kusto-emulator-install) requires an x86-64 CPU with SSE4.2 and AVX2 (ARM is not supported); 4 GB RAM is recommended. It is excluded from the default Compose stack and test run. `make test-kusto` starts it, waits for readiness using `curl`, and runs the tagged test. Without Make:
 
 ```bash
 docker compose up -d kusto
