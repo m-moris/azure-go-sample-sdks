@@ -11,6 +11,7 @@ These integration tests show how to use the [Azure SDK for Go](https://github.co
 | [Table Storage](test/table/table_test.go) | Azurite |
 | [Cosmos DB](test/cosmos/cosmos_test.go) | Azure Cosmos DB emulator |
 | [Service Bus](test/servicebus/servicebus_test.go) | Azure Service Bus emulator |
+| [App Configuration: environment-specific settings](test/appconfig/appconfig_test.go) | Azure App Configuration emulator |
 
 ## Run the samples
 

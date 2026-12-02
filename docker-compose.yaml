@@ -1,4 +1,14 @@
 services:
+  appconfig:
+    image: mcr.microsoft.com/azure-app-configuration/app-configuration-emulator:1.2.0
+    ports:
+      - "127.0.0.1:8483:8483"
+    environment:
+      Tenant__HmacSha256Enabled: "true"
+      Tenant__AccessKeys__0__Id: sample
+      # Local emulator fixture, not an Azure access key.
+      Tenant__AccessKeys__0__Secret: bG9jYWwtZW11bGF0b3I=
+
   azurite:
     container_name: sdksamples-azurite
     image: mcr.microsoft.com/azure-storage/azurite
