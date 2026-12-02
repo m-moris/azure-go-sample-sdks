@@ -8,7 +8,7 @@ services:
       - "40002:10002"
     volumes:
       - go_azurite_data:/data
-    command: "azurite --blobHost 0.0.0.0 --blobPort 10000 --queueHost 0.0.0.0 --queuePort 10001 --tableHost 0.0.0.0 --tablePort 10002"
+    command: "azurite --skipApiVersionCheck --blobHost 0.0.0.0 --blobPort 10000 --queueHost 0.0.0.0 --queuePort 10001 --tableHost 0.0.0.0 --tablePort 10002"
 
   cosmos:
     container_name: sdksamples-cosmos
