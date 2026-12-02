@@ -1,33 +1,32 @@
-# Go sdk smaples for Azure
+# Azure SDK for Go のサンプル
 
-日本語向けのGoサンプルが少ない中、Azureにリソースを作成して試すのは敷居が高いと感じる人向け、ローカル環境で簡単にSDKの動作確認やデバッグができるサンプルを提供します。
+[English](README.md)
 
-## 対象SDK
+[Azure SDK for Go](https://github.com/Azure/azure-sdk-for-go) の使い方を、ローカルのエミュレーターで試せる統合テスト集です。Azure サブスクリプションを用意せずに、各サンプルを実行・デバッグできます。
 
-| サービス名    |     |
-| ------------- | --- |
-| Storage Blob  | :o: |
-| Storage Queue | :o: |
-| Storage Table | :o: |
-| Cosmos        | :o: |
-| Service Bus   | :o: |
+| サンプル | エミュレーター |
+| --- | --- |
+| [Blob Storage](test/blob/blob_test.go) | Azurite |
+| [Queue Storage](test/queue/queue_test.go) | Azurite |
+| [Table Storage](test/table/table_test.go) | Azurite |
+| [Cosmos DB](test/cosmos/cosmos_test.go) | Azure Cosmos DB エミュレーター |
+| [Service Bus](test/servicebus/servicebus_test.go) | Azure Service Bus エミュレーター |
 
+## サンプルの実行
 
-## 実行
-Docker compose でストレージエミュレータを起動し、テストします。
-Visual Studio Code などのIDEかのテストランナーでデバッグ実行しながら動作を確認できます。
+Go 1.27.4 以降と Docker Compose が使える Docker 環境が必要です。リポジトリのルートでエミュレーターを起動し、Service Bus の起動ログを確認します。
 
 ```bash
-$ docker compose up
-$ go test -v -count=1 ./...
+docker compose up -d
+docker compose logs -f servicebus-emulator
 ```
 
-## リファレンス
+`Emulator Service is Successfully Up!` が表示されたら、Ctrl+C でログの表示を終了します。エミュレーターは起動したままです。次のように、すべてのテストを実行するか、パッケージを指定して実行します。
 
-- [Azure/azure-sdk-for-go: This repository is for active development of the Azure SDK for Go. For consumers of the SDK we recommend visiting our public developer docs at:](https://github.com/Azure/azure-sdk-for-go)
+```bash
+go test -v -count=1 ./...
+# Blob Storage のみ
+go test -v -count=1 ./test/blob
+```
 
-
-## 注意事項
-
-- 古い Goライブラリが存在するので、混同しないように注意してください。
-- エラーハンドリングは、`assert.Error(t, err)` でテストしていますが、実際のアプリケーションでは適切なエラーハンドリングを行ってください。
+エミュレーターの起動中は、IDE から個別のテストをデバッグできます。終了時は `docker compose down` を実行してください。エミュレーターのデータを保存したボリュームも削除する場合は、代わりに `docker compose down -v` を使います。
