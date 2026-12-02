@@ -13,6 +13,7 @@ These integration tests show how to use the [Azure SDK for Go](https://github.co
 | [Service Bus](test/servicebus/servicebus_test.go) | Azure Service Bus emulator |
 | [App Configuration: environment-specific settings](test/appconfig/appconfig_test.go) | Azure App Configuration emulator |
 | [Event Hubs: resume reading from a Blob checkpoint](test/eventhubs/eventhubs_test.go) | Azure Event Hubs emulator and Azurite |
+| [Azure Data Explorer: count HTTP errors by service with KQL](test/kusto/kusto_test.go) | Kusto emulator (optional) |
 
 ## Run the samples
 
@@ -32,3 +33,15 @@ go test -v -count=1 ./test/blob
 ```
 
 You can also debug individual tests in your IDE while the emulators are running. When finished, run `docker compose down`. To delete the local emulator data volumes as well, use `docker compose down -v` instead.
+
+### Optional Kusto sample
+
+The [Kusto emulator](https://learn.microsoft.com/azure/data-explorer/kusto-emulator-install) requires an x86-64 CPU with SSE4.2 and AVX2 (ARM is not supported); 4 GB RAM is recommended. It is excluded from the default Compose stack and test run. Start it, wait for the query endpoint to respond, and run the tagged test:
+
+```bash
+docker compose up -d kusto
+curl -fsS --retry 20 --retry-all-errors --retry-delay 2 -H 'Content-Type: application/json' \
+  -d '{"csl":".show cluster"}' http://localhost:8080/v1/rest/mgmt
+go test -v -count=1 -tags=kusto ./test/kusto
+docker compose --profile kusto down
+```

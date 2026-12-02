@@ -1,4 +1,13 @@
 services:
+  kusto:
+    profiles: ["kusto"]
+    image: mcr.microsoft.com/azuredataexplorer/kustainer-linux:latest
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ACCEPT_EULA: "Y"
+    mem_limit: 4g
+
   eventhubs:
     image: mcr.microsoft.com/azure-messaging/eventhubs-emulator:latest
     ports:

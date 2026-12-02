@@ -13,6 +13,7 @@
 | [Service Bus](test/servicebus/servicebus_test.go) | Azure Service Bus エミュレーター |
 | [App Configuration: ラベルで環境別の設定を取得](test/appconfig/appconfig_test.go) | Azure App Configuration エミュレーター |
 | [Event Hubs: Blob に保存した位置から受信を再開](test/eventhubs/eventhubs_test.go) | Azure Event Hubs エミュレーターと Azurite |
+| [Azure Data Explorer: KQL で HTTP エラーをサービス別に集計](test/kusto/kusto_test.go) | Kusto エミュレーター（任意） |
 
 ## サンプルの実行
 
@@ -32,3 +33,15 @@ go test -v -count=1 ./test/blob
 ```
 
 エミュレーターの起動中は、IDE から個別のテストをデバッグできます。終了時は `docker compose down` を実行してください。エミュレーターのデータを保存したボリュームも削除する場合は、代わりに `docker compose down -v` を使います。
+
+### Kusto サンプルを試す場合
+
+[Kusto エミュレーター](https://learn.microsoft.com/azure/data-explorer/kusto-emulator-install) には SSE4.2・AVX2 対応の x86-64 CPU が必要です（ARM は非対応、メモリは 4 GB 推奨）。通常の Compose 起動とテストからは除外しています。次のコマンドで起動し、クエリに応答することを確認してからテストを実行します。
+
+```bash
+docker compose up -d kusto
+curl -fsS --retry 20 --retry-all-errors --retry-delay 2 -H 'Content-Type: application/json' \
+  -d '{"csl":".show cluster"}' http://localhost:8080/v1/rest/mgmt
+go test -v -count=1 -tags=kusto ./test/kusto
+docker compose --profile kusto down
+```
