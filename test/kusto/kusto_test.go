@@ -14,12 +14,14 @@ import (
 )
 
 func TestServiceErrors(t *testing.T) {
+	// ローカルの Kusto エミュレーターには認証なしで接続する。
 	client, err := azkustodata.New(azkustodata.NewConnectionStringBuilder("http://localhost:8080"))
 	require.NoError(t, err)
 	defer client.Close()
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 
+	// datatable でアクセスログを用意し、サービスごとにリクエスト数とエラー数を集計する。
 	result, err := client.Query(ctx, "NetDefaultDB", kql.New(`
 		datatable(Service:string, Status:int)
 			["api", 200, "api", 500, "api", 503, "web", 200]
@@ -32,6 +34,8 @@ func TestServiceErrors(t *testing.T) {
 		Requests int64
 		Errors   int64
 	}
+
+	// 集計結果の列を同名の構造体フィールドに読み込む。
 	rows, err := query.ToStructs[summary](result)
 	require.NoError(t, err)
 	require.Equal(t, []summary{

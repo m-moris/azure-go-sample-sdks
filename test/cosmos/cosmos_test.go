@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	// Cosmos エミュレーターの接続文字列（Go SDK はHTTP 接続が許可されているの）
+	// Cosmos エミュレーターの接続文字列（Go SDK はHTTP 接続が許可されている）
 	connectionString = "AccountEndpoint=http://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw=="
 )
 

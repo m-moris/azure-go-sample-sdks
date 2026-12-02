@@ -24,6 +24,8 @@ func TestResumeFromCheckpoint(t *testing.T) {
 	)
 	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
 	defer cancel()
+
+	// チェックポイントが他のテスト実行と混ざらないよう、専用の Blob コンテナを作る。
 	run := uuid.NewString()
 	blobs, err := container.NewClientFromConnectionString(storage, "checkpoints-"+run, nil)
 	require.NoError(t, err)
@@ -39,6 +41,8 @@ func TestResumeFromCheckpoint(t *testing.T) {
 	consumer, err := azeventhubs.NewConsumerClientFromConnectionString(connection, hub, group, nil)
 	require.NoError(t, err)
 	defer consumer.Close(ctx)
+
+	// 既存のイベントを読み直さないよう、送信前にパーティションの末尾を確認する。
 	props, err := consumer.GetPartitionProperties(ctx, partition, nil)
 	require.NoError(t, err)
 	start := azeventhubs.StartPosition{Earliest: to.Ptr(true)}
@@ -67,10 +71,14 @@ func TestResumeFromCheckpoint(t *testing.T) {
 	}
 	first := readOne(start)
 	require.Equal(t, run+"-first", string(first.Body))
+
+	// 1 件目を処理した位置を Blob に保存する。
 	require.NoError(t, store.SetCheckpoint(ctx, azeventhubs.Checkpoint{
 		FullyQualifiedNamespace: namespace, EventHubName: hub, ConsumerGroup: group,
 		PartitionID: partition, SequenceNumber: &first.SequenceNumber, Offset: &first.Offset,
 	}, nil))
+
+	// 保存した位置の次から受信を再開し、2 件目だけが返ることを確認する。
 	saved, err := store.ListCheckpoints(ctx, namespace, hub, group, nil)
 	require.NoError(t, err)
 	require.Len(t, saved, 1)

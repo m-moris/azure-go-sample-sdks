@@ -28,6 +28,7 @@ func TestServiceBus(t *testing.T) {
 	ctx := context.Background()
 	client := NewClient()
 
+	// エミュレーターに設定済みのキューへメッセージを 10 件送る。
 	sender, err := client.NewSender("queue.1", &azservicebus.NewSenderOptions{})
 	assert.NoError(t, err)
 	defer sender.Close(ctx)
@@ -42,12 +43,14 @@ func TestServiceBus(t *testing.T) {
 	assert.NoError(t, err)
 	defer receiver.Close(ctx)
 
+	// 既定の PeekLock モードでは、受信しただけではメッセージは削除されない。
 	messages, err := receiver.ReceiveMessages(ctx, 20, nil)
 	assert.NoError(t, err)
 	for _, message := range messages {
 		body := message.Body
 		fmt.Printf("%s\n", string(body))
 
+		// 処理が完了したメッセージをキューから削除する。
 		err = receiver.CompleteMessage(context.TODO(), message, nil)
 		if err != nil {
 			panic(err)
